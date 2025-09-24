@@ -135,10 +135,11 @@ try {
 $emailMap = @{ }
 for ($row = 2; $row -le $lastRow; $row++) {
     try {
-        $email    = $sheet.Cells.Item($row, 20).Text   # Column T
-        $computer = $sheet.Cells.Item($row, 1).Text    # Column A
-
-        if (-not [string]::IsNullOrWhiteSpace($email)) {
+        $email    = $sheet.Cells.Item($row, 5).Text   # Column "To"
+        $computer = $sheet.Cells.Item($row, 1).Text   # Column "Computer Name"
+        $status   = $sheet.Cells.Item($row, 8).Text   # Column "Status"
+        # Normalize status text and check for exact match
+        if ($status.Trim() -eq "Pending" -and -not [string]::IsNullOrWhiteSpace($email)) {
             if (-not $emailMap.ContainsKey($email)) {
                 $emailMap[$email] = New-Object System.Collections.ArrayList
             }
@@ -148,6 +149,7 @@ for ($row = 2; $row -le $lastRow; $row++) {
         Write-Host "Error processing row $row in Excel: $_"
     }
 }
+
 
 # === Launch Outlook & Pick Sender Account ===
 $outlook = $null
